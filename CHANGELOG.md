@@ -9,6 +9,7 @@
 - The startup log now says whether `.env` was loaded (`Env file: .env`, or `none (using environment variables)` when there is no file), instead of always showing `.env` (#128, closes #124).
 - `PATCH /api/v1/users/{id}` now answers 404 "User not found" when the account is deleted before the write lands, instead of 500 "User update failed". The update no longer reads the user first, so it makes one database round trip instead of two; a write that fails still reaches the error handler as a 500 (#132).
 - Renamed the Postman collection file from `Generic Backend API.postman_collection.json` to `express-mongodb-starter.postman_collection.json`, and its collection name to "Express MongoDB Starter", to match the project name. The README link points to the new file. Re-import the collection in Postman if you use it (closes #100).
+- Email verification for a deleted user now returns 404 "User not found" instead of 500, using the updated user returned by `updateUserById` directly (#143, closes #119).
 
 ## 4.1.0 (2026-12-09)
 
