@@ -91,3 +91,5 @@
 - Expanded tests for notification service behavior, OTP verification, user controllers, global request validation, and metrics.
 - Added contributor setup and verification guidance.
 - Corrected the API description, security notes, Swagger operations, and Postman examples to match current routes and validation.
+
+- `DELETE /api/v1/users/{id}` (`userService.deleteById`) now also deletes the user's notifications, sessions, and OTPs when the user exists, instead of leaving orphaned records in the database (closes #134).
