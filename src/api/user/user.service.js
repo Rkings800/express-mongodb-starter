@@ -1,6 +1,9 @@
 import createError from "http-errors";
 
 import { userRepository } from "./user.repository.js";
+import { notificationRepository } from "../notification/notification.repository.js";
+import { sessionRepository } from "../auth/session.repository.js";
+import { otpRepository } from "../otp/otp.repository.js";
 
 /**
  * @param {{ avatar?: Array<{ path?: string, filename?: string }> } | undefined} files
@@ -75,9 +78,17 @@ export const userService = {
    * @param {string} id
    * @returns {Promise<{ message: string, data: unknown }>}
    */
+
   deleteById: async (id) => {
     const user = await userRepository.deleteUserById(id);
     if (!user) throw createError(404, "User not found");
+
+    await Promise.all([
+      notificationRepository.deleteNotificationsByUserId(id),
+      sessionRepository.deleteSessionsByUserId(id),
+      otpRepository.deleteOtpsByUserId(id),
+    ]);
+
     return {
       message: "User deleted successfully",
       data: user,

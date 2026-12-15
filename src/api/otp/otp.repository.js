@@ -16,4 +16,5 @@ export const otpRepository = {
       expiresAt: { $gt: new Date() },
     }),
   deleteOtp: (id) => OtpModel.findByIdAndDelete(id),
+  deleteOtpsByUserId: (userId) => OtpModel.deleteMany({ userId }).exec(),
 };
