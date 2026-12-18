@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+<<<<<<< HEAD
 - `DELETE /api/v1/users/{id}` (`userService.deleteById`) now also deletes the user's notifications, sessions, and OTPs when the user exists, instead of leaving orphaned records in the database (#144, closes #134).
+=======
+- Hide unexpected error messages in production responses by returning "Something went wrong" when an error has no `statusCode`, while keeping `http-errors` messages, `CastError` 400 mapping, and full server logs (#164, closes #162).
+>>>>>>> 19e3f0c (fix(errors): hide unexpected error messages in production responses)
 - Added roadmap and starter-issue links to the README contributor guide.
 
 ## 4.3.0 (2026-12-17)
