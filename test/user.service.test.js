@@ -4,6 +4,9 @@ import { afterEach, mock, test } from "node:test";
 
 import { userRepository } from "#api/user/user.repository.js";
 import { userService } from "#api/user/user.service.js";
+import { notificationRepository } from "#api/notification/notification.repository.js";
+import { sessionRepository } from "#api/auth/session.repository.js";
+import { otpRepository } from "#api/otp/otp.repository.js";
 import { serializeError } from "#middlewares/global.middleware.js";
 
 afterEach(() => mock.restoreAll());
@@ -94,8 +97,52 @@ test("deleteById returns the deleted user or 404s", async () => {
   const del = mock.method(userRepository, "deleteUserById", async () => ({
     _id: "1",
   }));
+  mock.method(
+    notificationRepository,
+    "deleteNotificationsByUserId",
+    async () => ({}),
+  );
+  mock.method(sessionRepository, "deleteSessionsByUserId", async () => ({}));
+  mock.method(otpRepository, "deleteOtpsByUserId", async () => ({}));
   assert.equal((await userService.deleteById("1")).data._id, "1");
 
   del.mock.mockImplementation(async () => null);
   await assert.rejects(userService.deleteById("1"), { status: 404 });
+});
+
+test("deleteById deletes notifications, sessions and OTPs only when the user exists", async () => {
+  const delUser = mock.method(userRepository, "deleteUserById", async () => ({
+    _id: "1",
+  }));
+  const delNotifications = mock.method(
+    notificationRepository,
+    "deleteNotificationsByUserId",
+    async () => ({}),
+  );
+  const delSessions = mock.method(
+    sessionRepository,
+    "deleteSessionsByUserId",
+    async () => ({}),
+  );
+  const delOtps = mock.method(
+    otpRepository,
+    "deleteOtpsByUserId",
+    async () => ({}),
+  );
+
+  await userService.deleteById("1");
+
+  assert.equal(delNotifications.mock.callCount(), 1);
+  assert.deepEqual(delNotifications.mock.calls[0].arguments, ["1"]);
+  assert.equal(delSessions.mock.callCount(), 1);
+  assert.deepEqual(delSessions.mock.calls[0].arguments, ["1"]);
+  assert.equal(delOtps.mock.callCount(), 1);
+  assert.deepEqual(delOtps.mock.calls[0].arguments, ["1"]);
+
+  delUser.mock.mockImplementation(async () => null);
+  await assert.rejects(userService.deleteById("1"), { status: 404 });
+
+  assert.equal(delNotifications.mock.callCount(), 1);
+  assert.equal(delSessions.mock.callCount(), 1);
+  assert.equal(delOtps.mock.callCount(), 1);
 });

@@ -20,4 +20,7 @@ export const sessionRepository = {
       { $inc: { generation: 1 }, $set: { rotatedAt: now } },
       { returnDocument: "after" },
     ),
+
+  deleteSessionsByUserId: (userId) =>
+    SessionModel.deleteMany({ user: userId }).exec(),
 };

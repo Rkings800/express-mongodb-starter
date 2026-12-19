@@ -21,4 +21,8 @@ export const notificationRepository = {
       { returnDocument: "after", runValidators: true },
     ).exec();
   },
+
+  deleteNotificationsByUserId: (userId) => {
+    return NotificationModel.deleteMany({ user: userId }).exec();
+  },
 };
