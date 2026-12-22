@@ -12,6 +12,7 @@
 - Hide unexpected error messages in production responses by returning "Something went wrong" when an error has no `statusCode`, while keeping `http-errors` messages, `CastError` 400 mapping, and full server logs (#170, closes #162).
 >>>>>>> a2869b0 (chore: fix PR number in CHANGELOG and remove blank line in serializeError)
 - Added roadmap and starter-issue links to the README contributor guide.
+- Reject passwords longer than 72 UTF-8 bytes during signup and password reset (#171, closes #160).
 
 ## 4.3.0 (2026-12-17)
 
