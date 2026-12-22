@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+<<<<<<< HEAD
+<<<<<<< HEAD
 - `DELETE /api/v1/users/{id}` (`userService.deleteById`) now also deletes the user's notifications, sessions, and OTPs when the user exists, instead of leaving orphaned records in the database (#144, closes #134).
+=======
+- Hide unexpected error messages in production responses by returning "Something went wrong" when an error has no `statusCode`, while keeping `http-errors` messages, `CastError` 400 mapping, and full server logs (#164, closes #162).
+>>>>>>> 19e3f0c (fix(errors): hide unexpected error messages in production responses)
+=======
+- Hide unexpected error messages in production responses by returning "Something went wrong" when an error has no `statusCode`, while keeping `http-errors` messages, `CastError` 400 mapping, and full server logs (#170, closes #162).
+>>>>>>> a2869b0 (chore: fix PR number in CHANGELOG and remove blank line in serializeError)
 - Added roadmap and starter-issue links to the README contributor guide.
 - Reject passwords longer than 72 UTF-8 bytes during signup and password reset (#171, closes #160).
 
