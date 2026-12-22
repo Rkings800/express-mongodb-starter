@@ -1,7 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Pin the JWT signing and verification algorithm to `HS256` (`algorithms: ["HS256"]` in `verifyToken` and `algorithm: "HS256"` in `generateToken`), rejecting tokens signed with other HMAC algorithms such as `HS384` with 401 (#PR, closes #164).
 
+- Hide unexpected error messages in production responses by returning "Something went wrong" when an error has no `statusCode`, while keeping `http-errors` messages, `CastError` 400 mapping, and full server logs (#170, closes #162)
+<<<<<<< HEAD
+- `DELETE /api/v1/users/{id}` (`userService.deleteById`) now also deletes the user's notifications, sessions, and OTPs when the user exists, instead of leaving orphaned records in the database (#144, closes #134).
+=======
 - Added roadmap and starter-issue links to the README contributor guide.
 
 ## 4.3.0 (2026-12-17)
