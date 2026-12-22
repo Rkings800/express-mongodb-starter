@@ -21,7 +21,7 @@ const lifetimeSeconds = (token) => {
 test("verifyToken rejects a token signed with another algorithm", () => {
   const hs384Token = jwt.sign(
     { id: "u1", purpose: "access" },
-    JWT_SECRET_KEY,
+    process.env.JWT_SECRET_KEY,
     { algorithm: "HS384" },
   );
 
