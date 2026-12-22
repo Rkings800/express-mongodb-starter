@@ -2,8 +2,6 @@ import "./helpers/env.js";
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import jwt from "jsonwebtoken";
-const { JWT_SECRET_KEY, JWT_SHORT_EXPIRY } = env;
-
 
 import {
   generateToken,
