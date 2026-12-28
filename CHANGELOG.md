@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-
+- Increased bcrypt password hashing cost from 10 to 12 (`BCRYPT_ROUNDS = 12`) in signup, password reset, and sign-in timing defense, making offline brute-force ~4x slower at ~4x the CPU cost per sign-in; existing cost-10 hashes continue to work (#PR, closes #165)
 - Added roadmap and starter-issue links to the README contributor guide.
 
 ## 4.3.0 (2026-12-17)

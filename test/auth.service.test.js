@@ -2,8 +2,12 @@ import "./helpers/env.js";
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import bcrypt from "bcryptjs";
+import {
+  authService,
+  BCRYPT_ROUNDS,
+  REFRESH_REUSE_GRACE_MS,
+} from "#api/auth/auth.service.js";
 
-import { authService, REFRESH_REUSE_GRACE_MS } from "#api/auth/auth.service.js";
 import { setTestEmailSender } from "#lib/email.lib.js";
 import {
   generateToken,
@@ -71,6 +75,7 @@ test("signup hashes the password and emails a verification token", async () => {
 
   const storedHash = create.mock.calls[0].arguments[3];
   assert.equal(await bcrypt.compare("Passw0rd!", storedHash), true);
+  assert.equal(bcrypt.getRounds(storedHash), BCRYPT_ROUNDS);
   assert.equal(sent[0].type, "verification-email");
   assert.equal(
     verifyToken(sent[0].options.verificationToken, "email-verification").id,
@@ -182,6 +187,26 @@ test("signin issues an access token and starts a session", async () => {
   assert.equal(result.refresh.isRemembered, true);
   // The refresh token cannot be used as an access token.
   assert.throws(() => verifyToken(result.refresh.token), { status: 401 });
+});
+
+test("signin accepts existing users with cost 10 password hashes", async () => {
+  const legacyCost10Hash = await bcrypt.hash("Passw0rd!", 10);
+  assert.equal(bcrypt.getRounds(legacyCost10Hash), 10);
+
+  mock.method(userRepository, "findUserByEmailOrUsername", async () => ({
+    _id: "u1",
+    password: legacyCost10Hash,
+    firstName: "Ada",
+    lastName: "L",
+    isEmailVerified: true,
+  }));
+  mockCreateSession();
+
+  const result = await authService.signin({
+    email: "a@test.dev",
+    password: "Passw0rd!",
+  });
+  assert.equal(verifyToken(result.token).id, "u1");
 });
 
 test("signin accepts a $2a$ hash stored by bcryptjs 2.x", async () => {
@@ -452,6 +477,7 @@ test("resetPassword only accepts password-reset tokens and stores a hash", async
   assert.equal(id, "u1");
   assert.equal(oldHash, currentHash);
   assert.equal(await bcrypt.compare("NewPassw0rd!", newHash), true);
+  assert.equal(bcrypt.getRounds(newHash), BCRYPT_ROUNDS); 
 });
 
 test("resetPassword refuses used, stale, and pre-fingerprint tokens", async () => {
